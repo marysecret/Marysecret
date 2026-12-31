@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bella Glow - لوحة إدارة المسوقين</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:20px 12px;
+ background:#080d19;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+
+.container{
+ max-width:690px;
+ margin:auto;
+ background:#111a2c;
+ border:1px solid #354052;
+ border-radius:18px;
+ padding:25px 20px;
+}
+
+h1{
+ text-align:center;
+ color:#42baf0;
+ font-size:27px;
+ margin:15px 0 35px;
+}
+
+.card{
+ background:#202a3a;
+ border:1px solid #3b4658;
+ border-radius:15px;
+ padding:20px;
+ margin-bottom:22px;
+}
+
+label{
+ display:block;
+ font-size:17px;
+ margin:22px 0 12px;
+ color:#f1f1f1;
+}
+
+input,select,textarea{
+ width:100%;
+ padding:17px;
+ border-radius:11px;
+ border:1px solid #536071;
+ background:#202a3a;
+ color:white;
+ font-size:17px;
+ outline:none;
+}
+
+input:focus,select:focus,textarea:focus{
+ border-color:#1599d2;
+}
+
+textarea{
+ min-height:125px;
+ resize:vertical;
+}
+
+.pixel-row,.phone-row{
+ display:flex;
+ gap:10px;
+ align-items:center;
+}
+
+.pixel-row input,.phone-row input{
+ flex:1;
+ min-width:0;
+}
+
+.phone-row select{width:190px}
+
+button{
+ border:0;
+ border-radius:10px;
+ padding:15px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ color:white;
+}
+
+button:active{transform:scale(.98)}
+
+.edit{background:#0db985;min-width:110px}
+
+.generate{
+ background:#078acb;
+ width:100%;
+ padding:21px;
+ font-size:20px;
+ margin-top:22px;
+}
+
+.links-title{
+ font-size:19px;
+ margin:30px 0 20px;
+}
+
+.link{
+ background:#202a3a;
+ border:1px solid #3b4658;
+ border-radius:12px;
+ padding:18px;
+ margin-bottom:15px;
+ overflow-wrap:anywhere;
+}
+
+.link-name{
+ font-size:18px;
+ font-weight:bold;
+ margin-bottom:12px;
+}
+
+.link-message{
+ color:#aebbd1;
+ margin:12px 0;
+ line-height:1.7;
+}
+
+/* شكل الرابط الجديد */
+.link-url{
+ background:#000000;
+ color:#55b8e8;
+ padding:20px;
+ border-radius:14px;
+ font-size:24px;
+ line-height:1.5;
+ direction:ltr;
+ text-align:right;
+ overflow-wrap:anywhere;
+ word-break:break-word;
+ border:1px solid #080808;
+ margin-top:15px;
+}
+
+.actions{
+ display:flex;
+ gap:9px;
+ margin-top:13px;
+}
+
+.actions button{flex:1}
+
+.copy{background:#0db985}
+.test{background:#078acb}
+.delete{background:#d74747}
+
+.empty{
+ color:#aeb8ca;
+ text-align:center;
+ padding:20px;
+}
+
+@media(max-width:480px){
+
+ body{padding:12px 5px}
+
+ .container{padding:20px 12px}
+
+ h1{font-size:24px}
+
+ .card{padding:15px}
+
+ .phone-row select{
+  width:135px;
+  padding:15px 5px;
+  font-size:14px;
+ }
+
+ .phone-row input{
+  font-size:15px;
+  padding:15px 8px;
+ }
+
+ /* حجم الرابط على الهاتف */
+ .link-url{
+  font-size:18px;
+  padding:16px;
+  line-height:1.5;
+ }
+
+ .actions{gap:6px}
+
+ .actions button{
+  padding:12px 5px;
+  font-size:13px;
+ }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>لوحة إدارة المسوقين وتوليد الروابط</h1>
+
+<div class="card">
+
+<label>معرف بكسل تيك توك (Pixel ID):</label>
+
+<div class="pixel-row">
+<input id="pixel" type="text">
+<button class="edit" onclick="savePixel()">تعديل</button>
+</div>
+
+</div>
+
+<div class="card">
+
+<label>اسم المسوق:</label>
+<input id="name" placeholder="أدخل اسم المسوق هنا...">
+
+<label>رقم هاتف المسوق:</label>
+
+<div class="phone-row">
+
+<input id="phone" type="tel" placeholder="595XXXXXX">
+
+<select id="code">
+<option value="970" selected>فلسطين +970</option>
+<option value="972">إسرائيل +972</option>
+</select>
+
+</div>
+
+<label>رسالة الترحيب للواتساب:</label>
+
+<textarea id="message">مرحبا، كم سعر المنتج</textarea>
+
+<button class="generate" onclick="createLink()">
+توليد ونسخ الرابط المختصر النظيف
+</button>
+
+</div>
+
+<div class="links-title">الروابط المحفوظة لفريقك:</div>
+
+<div id="links"></div>
+
+</div>
+
+<script>
+
+const defaultPixel="DB36DDJC77UEE72THDU0";
+
+function getPixel(){
+ return localStorage.getItem("bella_pixel") || defaultPixel;
+}
+
+document.getElementById("pixel").value=getPixel();
+
+function savePixel(){
+
+ const p=document.getElementById("pixel").value.trim();
+
+ if(!p){
+  alert("أدخل Pixel ID");
+  return;
+ }
+
+ localStorage.setItem("bella_pixel",p);
+ alert("تم حفظ Pixel ID بنجاح");
+}
+
+function getLinks(){
+
+ try{
+  return JSON.parse(
+   localStorage.getItem("bella_marketers") || "[]"
+  );
+ }catch(e){
+  return [];
+ }
+
+}
+
+function saveLinks(data){
+ localStorage.setItem("bella_marketers",JSON.stringify(data));
+}
+
+function createLink(){
+
+ const name=document.getElementById("name").value.trim();
+ const code=document.getElementById("code").value;
+
+ let phone=document.getElementById("phone").value.replace(/\D/g,"");
+
+ const message=document.getElementById("message").value.trim();
+
+ if(!name || !phone || !message){
+  alert("يرجى تعبئة جميع الحقول");
+  return;
+ }
+
+ if(phone.startsWith("00")){
+  phone=phone.substring(2);
+ }
+
+ if(phone.startsWith(code)){
+  phone=phone.substring(code.length);
+ }
+
+ phone=phone.replace(/^0+/,"");
+
+ if(phone.length<8 || phone.length>10){
+  alert("يرجى التأكد من رقم الهاتف");
+  return;
+ }
+
+ const fullPhone=code+phone;
+
+ const url=new URL("index.html",location.href);
+
+ url.searchParams.set("phone",fullPhone);
+ url.searchParams.set("message",message);
+ url.searchParams.set("pixel",getPixel());
+
+ const data=getLinks();
+
+ data.push({
+  id:Date.now(),
+  name:name,
+  phone:fullPhone,
+  message:message,
+  url:url.href
+ });
+
+ saveLinks(data);
+ renderLinks();
+
+ document.getElementById("name").value="";
+ document.getElementById("phone").value="";
+
+ if(navigator.clipboard && window.isSecureContext){
+
+  navigator.clipboard.writeText(url.href)
+  .then(()=>{
+   alert("تم إنشاء الرابط ونسخه بنجاح");
+  })
+  .catch(()=>{
+   alert("تم إنشاء الرابط بنجاح");
+  });
+
+ }else{
+  alert("تم إنشاء الرابط بنجاح");
+ }
+
+}
+
+function copyLink(url){
+
+ if(navigator.clipboard && window.isSecureContext){
+
+  navigator.clipboard.writeText(url)
+  .then(()=>alert("تم نسخ الرابط"))
+  .catch(()=>prompt("انسخ الرابط:",url));
+
+ }else{
+  prompt("انسخ الرابط:",url);
+ }
+
+}
+
+function deleteLink(id){
+
+ if(!confirm("هل تريد حذف هذا الرابط؟"))return;
+
+ saveLinks(
+  getLinks().filter(x=>x.id!==id)
+ );
+
+ renderLinks();
+
+}
+
+function renderLinks(){
+
+ const box=document.getElementById("links");
+ const data=getLinks();
+
+ box.innerHTML="";
+
+ if(!data.length){
+
+  box.innerHTML=
+  '<div class="empty">لا توجد روابط محفوظة حتى الآن</div>';
+
+  return;
+
+ }
+
+ data.slice().reverse().forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="link";
+
+  const title=document.createElement("div");
+  title.className="link-name";
+  title.textContent="👤 "+item.name+" (📱 "+item.phone+")";
+
+  const message=document.createElement("div");
+  message.className="link-message";
+  message.textContent="الرسالة: "+(item.message||"");
+
+  const link=document.createElement("div");
+  link.className="link-url";
+  link.textContent=item.url;
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const copy=document.createElement("button");
+  copy.className="copy";
+  copy.textContent="نسخ الرابط";
+  copy.onclick=()=>copyLink(item.url);
+
+  const test=document.createElement("button");
+  test.className="test";
+  test.textContent="🔎 تجربة الرابط";
+  test.onclick=()=>window.open(item.url,"_blank");
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="حذف";
+  del.onclick=()=>deleteLink(item.id);
+
+  actions.append(copy,test,del);
+
+  div.append(title,message,link,actions);
+
+  box.appendChild(div);
+
+ });
+
+}
+
+renderLinks();
+
+</script>
+
+</body>
+</html>
