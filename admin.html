@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bella Glow - لوحة إدارة المسوقين</title>
+<title>Maria Secret - لوحة إدارة المسوقين</title>
 
 <style>
 *{box-sizing:border-box}
@@ -129,7 +129,6 @@ button:active{transform:scale(.98)}
  line-height:1.7;
 }
 
-/* شكل الرابط الجديد */
 .link-url{
  background:#000000;
  color:#55b8e8;
@@ -184,7 +183,6 @@ button:active{transform:scale(.98)}
   padding:15px 8px;
  }
 
- /* حجم الرابط على الهاتف */
  .link-url{
   font-size:18px;
   padding:16px;
@@ -242,7 +240,7 @@ button:active{transform:scale(.98)}
 <textarea id="message">مرحبا، كم سعر المنتج</textarea>
 
 <button class="generate" onclick="createLink()">
-توليد ونسخ الرابط المختصر النظيف
+توليد ونسخ الرابط
 </button>
 
 </div>
@@ -256,6 +254,9 @@ button:active{transform:scale(.98)}
 <script>
 
 const defaultPixel="DB36DDJC77UEE72THDU0";
+
+const landingPage =
+"https://marysecret.github.io/Marysecret/index.html";
 
 function getPixel(){
  return localStorage.getItem("bella_pixel") || defaultPixel;
@@ -323,7 +324,7 @@ function createLink(){
 
  const fullPhone=code+phone;
 
- const url=new URL("index.html",location.href);
+ const url=new URL(landingPage);
 
  url.searchParams.set("phone",fullPhone);
  url.searchParams.set("message",message);
