@@ -406,7 +406,7 @@ document.getElementById("whatsappBottom");
 whatsappCenter.href = whatsappURL;
 whatsappBottom.href = whatsappURL;
 
-// تسجيل حدث التواصل
+// تسجيل أحداث التواصل
 function trackWhatsAppEvents(event){
 
 event.preventDefault();
@@ -417,7 +417,13 @@ if(
 typeof window.ttq !== "undefined" &&
 typeof window.ttq.track === "function"
 ){
+
+window.ttq.track("InitiateCheckout", {
+content_id: "SILA_STORE_WHATSAPP"
+});
+
 window.ttq.track("Contact");
+
 }
 
 setTimeout(function(){
